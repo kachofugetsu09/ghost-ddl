@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  mysql-master:
+    image: mysql:5.7
+    platform: linux/amd64
+    container_name: mysql-master
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpwd
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./docker/mysql/master/conf.d:/etc/mysql/conf.d
+      - ./docker/mysql/master/init:/docker-entrypoint-initdb.d
+
+  mysql-slave1:
+    image: mysql:5.7
+    platform: linux/amd64
+    container_name: mysql-slave1
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpwd
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3308:3306"
+    depends_on:
+      - mysql-master
+    volumes:
+      - ./docker/mysql/slave1/conf.d:/etc/mysql/conf.d
+      - ./docker/mysql/slave1/init:/docker-entrypoint-initdb.d
+
+  mysql-slave2:
+    image: mysql:5.7
+    platform: linux/amd64
+    container_name: mysql-slave2
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpwd
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3309:3306"
+    depends_on:
+      - mysql-master
+    volumes:
+      - ./docker/mysql/slave2/conf.d:/etc/mysql/conf.d
+      - ./docker/mysql/slave2/init:/docker-entrypoint-initdb.d
